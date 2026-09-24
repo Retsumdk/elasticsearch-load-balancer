@@ -25,11 +25,11 @@ export async function process(input: ToolInput): Promise<ToolOutput> {
 }
 
 if (import.meta.main) {
-  const raw = process.argv[2];
+  const raw = globalThis.process.argv[2];
   if (raw) {
     const input = Input.parse(JSON.parse(raw));
     console.log(JSON.stringify(await process(input), null, 2));
   } else {
-    console.log(`${name} agent tool - call with JSON input`);
+    console.log(`elasticsearch-load-balancer agent tool - call with JSON input`);
   }
 }
