@@ -1,15 +1,51 @@
 {
   "name": "elasticsearch-load-balancer",
-  "description": "elasticsearch load balancer implementation",
+  "description": "Elasticsearch-aware client-side load balancing: smooth weighted round-robin and least-outstanding, failure ejection with jittered exponential cooldown, retries on a different node, and node discovery from _nodes/http.",
   "version": "1.0.0",
   "type": "module",
-  "scripts": {
-    "test": "bun test",
-    "build": "tsc"
+  "license": "MIT",
+  "keywords": [
+    "elasticsearch",
+    "load-balancer",
+    "weighted-round-robin",
+    "least-connections",
+    "circuit-breaker",
+    "failover",
+    "discovery",
+    "typescript",
+    "zero-dependency"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Retsumdk/elasticsearch-load-balancer.git"
   },
-  "dependencies": {
-    "commander": "^11.1.0",
-    "zod": "^3.23.8"
+  "homepage": "https://github.com/Retsumdk/elasticsearch-load-balancer#readme",
+  "bugs": {
+    "url": "https://github.com/Retsumdk/elasticsearch-load-balancer/issues"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "bin": {
+    "es-balancer": "./src/cli.ts"
+  },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "check": "tsc --noEmit && bun test",
+    "plan": "bun src/cli.ts plan --nodes examples/nodes.json"
   },
   "devDependencies": {
     "bun-types": "^1.0.0",

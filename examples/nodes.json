@@ -1,0 +1,21 @@
+{
+  "_nodes": { "total": 3, "successful": 3, "failed": 0 },
+  "cluster_name": "search-prod",
+  "nodes": {
+    "Yq7m1n": {
+      "name": "es-data-1",
+      "roles": ["data", "data_hot", "ingest"],
+      "http": { "publish_address": "10.0.0.7:9200" }
+    },
+    "Yq7m2p": {
+      "name": "es-data-2",
+      "roles": ["data", "data_hot"],
+      "http": { "publish_address": "10.0.0.8:9200" }
+    },
+    "Yq7m3q": {
+      "name": "es-coord-1",
+      "roles": ["master", "coordinating_only"],
+      "http": { "publish_address": "10.0.0.9:9200" }
+    }
+  }
+}

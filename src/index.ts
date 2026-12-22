@@ -1,35 +1,36 @@
-#!/usr/bin/env bun
 /**
- * elasticsearch-load-balancer - elasticsearch load balancer implementation
- * Agent Tool
+ * elasticsearch-load-balancer — the library entry point.
+ *
+ * Three pieces, each usable alone:
+ *
+ *   - `Balancer` (`./balancer`) chooses a node, tracks in-flight work, ejects a
+ *     node that keeps failing, and retries on a *different* node.
+ *   - `nodesFromInfo` (`./discovery`) turns a cluster's own `_nodes/http` answer
+ *     into a node list, so the pool follows the cluster instead of a config file.
+ *   - `plan` (`./plan`) is the read-only view: what would be chosen, in order,
+ *     and why — the thing you print when someone asks "is it balanced?".
+ *
+ *   import { Balancer, nodesFromInfo } from "elasticsearch-load-balancer";
+ *
+ *   const { nodes } = nodesFromInfo(await (await fetch(url)).json());
+ *   const balancer = new Balancer(nodes, { strategy: "least" });
+ *   const hits = await balancer.execute((node) => fetch(`${node.url}/_search`));
  */
-import { z } from "zod";
 
-const Input = z.object({
-  input: z.string().describe("Primary input"),
-  options: z.object({ verbose: z.boolean().default(false), format: z.enum(["json","text"]).default("text") }).optional(),
-});
-const Output = z.object({ success: z.boolean(), result: z.string(), metadata: z.object({ processedAt: z.string(), inputLength: z.number() }).optional(), error: z.string().optional() });
+export {
+  Balancer,
+  NoHealthyNodeError,
+  type BalancerOptions,
+  type ExecuteOptions,
+  type NodeSpec,
+  type NodeStats,
+  type Outcome,
+  type Strategy,
+} from "./balancer";
 
-type ToolInput = z.infer<typeof Input>;
-type ToolOutput = z.infer<typeof Output>;
+export { nodesFromInfo, ROLES, type DiscoveryResult } from "./discovery";
 
-export async function process(input: ToolInput): Promise<ToolOutput> {
-  try {
-    const { input: text, options } = input;
-    const result = text.trim().toUpperCase();
-    return { success: true, result, metadata: { processedAt: new Date().toISOString(), inputLength: text.length } };
-  } catch (err) {
-    return { success: false, result: "", error: String(err) };
-  }
-}
+export { plan, formatPlan, type PlanEntry } from "./plan";
 
-if (import.meta.main) {
-  const raw = globalThis.process.argv[2];
-  if (raw) {
-    const input = Input.parse(JSON.parse(raw));
-    console.log(JSON.stringify(await process(input), null, 2));
-  } else {
-    console.log(`elasticsearch-load-balancer agent tool - call with JSON input`);
-  }
-}
+/** Kept in step with `package.json`. */
+export const VERSION = "1.0.0";
