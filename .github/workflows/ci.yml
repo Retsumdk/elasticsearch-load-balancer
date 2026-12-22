@@ -13,7 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bun: ["1.1", "1.2"]
+        # Pinned to the series that wrote bun.lock: lockfileVersion 2 is not
+        # readable by 1.1/1.2, and `--frozen-lockfile` then fails the install.
+        bun: ["1.4"]
     steps:
       - uses: actions/checkout@v4
 
